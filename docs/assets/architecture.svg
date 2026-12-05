@@ -1,0 +1,365 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 650" width="1080" height="650" role="img" aria-label="Go-S3-Engine System Architecture">
+  <defs>
+    <style>
+      .sans {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      .mono {
+        font-family: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+      @keyframes dashFlow {
+        from { stroke-dashoffset: 24; }
+        to   { stroke-dashoffset: 0; }
+      }
+      @keyframes pulseDot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50%      { opacity: 0.45; transform: scale(1.25); }
+      }
+      @keyframes spinSlow {
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
+      }
+      @keyframes blobPulse {
+        0%, 40%, 72%, 100% { stroke-width: 1.7; }
+        54%                { stroke-width: 3.0; }
+      }
+      @keyframes metaPulse {
+        0%, 66%, 94%, 100% { stroke-width: 1.7; }
+        80%                { stroke-width: 3.0; }
+      }
+      .flow-fast {
+        stroke-dasharray: 6 6;
+        animation: dashFlow 1.1s linear infinite;
+      }
+      .flow-slow {
+        stroke-dasharray: 5 6;
+        animation: dashFlow 1.8s linear infinite;
+      }
+      .live-dot {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pulseDot 2s ease-in-out infinite;
+      }
+      .gear-spin {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: spinSlow 14s linear infinite;
+      }
+      .blob-card {
+        animation: blobPulse 5.4s ease-in-out infinite;
+      }
+      .meta-card {
+        animation: metaPulse 5.4s ease-in-out infinite;
+      }
+    </style>
+
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="122%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.055" />
+    </filter>
+    <filter id="glowGreen" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowBlue" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowRose" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#f43f5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- Motion Paths -->
+    <path id="mWriteBlob" d="M 415 106 L 495 106 L 617 106 L 617 204 L 410 204 L 410 358 L 355 358 L 355 418 Q 355 424 349 424 L 227 424 Q 221 424 221 430 L 221 444" />
+    <path id="mWriteMeta" d="M 465 394 L 465 418 Q 465 424 471 424 L 593 424 Q 599 424 599 430 L 599 444" />
+    <path id="mReadPath"  d="M 415 106 L 495 106 L 617 106 L 617 204 L 410 204 L 410 358 L 465 358 L 465 418 Q 465 424 471 424 L 593 424 Q 599 424 599 430 L 599 444" />
+    <path id="mWorkMeta"  d="M 838 492 L 774 492" />
+    <path id="mWorkBlob"  d="M 838 524 L 814 524 Q 808 524 808 530 L 808 548 Q 808 554 802 554 L 227 554 Q 221 554 221 548 L 221 543" />
+  </defs>
+
+  <!-- Pure White Canvas -->
+  <rect x="0" y="0" width="1080" height="650" rx="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="540" y="38" text-anchor="middle" class="sans" font-size="22" font-weight="700" fill="#0f172a" letter-spacing="-0.025em">Go-S3-Engine — System Architecture</text>
+  <!-- Legend Pills -->
+  <g transform="translate(362, 48)">
+    <circle cx="8" cy="7" r="4" fill="#10b981"/>
+    <text x="18" y="11" class="sans" font-size="11.5" font-weight="600" fill="#475569">Write (PUT)</text>
+    <circle cx="110" cy="7" r="4" fill="#0284c7"/>
+    <text x="120" y="11" class="sans" font-size="11.5" font-weight="600" fill="#475569">Read (GET)</text>
+    <circle cx="212" cy="7" r="4" fill="#f43f5e"/>
+    <text x="222" y="11" class="sans" font-size="11.5" font-weight="600" fill="#475569">Background Workers</text>
+  </g>
+
+  <!-- ===================================== -->
+  <!-- TOP ROW: CLIENTS & REVERSE PROXY      -->
+  <!-- ===================================== -->
+  <!-- S3 Clients -->
+  <g filter="url(#shadow)">
+    <rect x="200" y="72" width="215" height="68" rx="15" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.6"/>
+    <g transform="translate(218, 87)">
+      <rect width="38" height="38" rx="10" fill="#e0f2fe"/>
+      <rect x="9" y="10" width="20" height="14" rx="2.5" fill="none" stroke="#0284c7" stroke-width="2"/>
+      <path d="M6 27h26" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>
+      <path d="M14 15l3 2.5-3 2.5M20 20h4" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="270" y="102" class="sans" font-size="15" font-weight="700" fill="#0f172a" letter-spacing="-0.02em">S3 Clients</text>
+    <text x="270" y="121" class="sans" font-size="11.5" font-weight="500" fill="#475569">AWS CLI • Go SDK</text>
+  </g>
+
+  <!-- Reverse Proxy -->
+  <g filter="url(#shadow)">
+    <rect x="495" y="72" width="245" height="68" rx="15" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.6"/>
+    <g transform="translate(513, 87)">
+      <rect width="38" height="38" rx="10" fill="#e0e7ff"/>
+      <path d="M19 8l9 3.5v7c0 5.5-3.8 9.7-9 11.5-5.2-1.8-9-6-9-11.5v-7L19 8z" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="15.5" y="18" width="7" height="5.5" rx="1.2" fill="#4f46e5"/>
+      <path d="M17 18v-2a2 2 0 1 1 4 0v2" fill="none" stroke="#4f46e5" stroke-width="1.8"/>
+    </g>
+    <text x="565" y="102" class="sans" font-size="15" font-weight="700" fill="#0f172a" letter-spacing="-0.02em">Reverse Proxy</text>
+    <text x="565" y="121" class="sans" font-size="11.5" font-weight="500" fill="#475569">TLS • Caddy / nginx</text>
+  </g>
+
+  <!-- ===================================== -->
+  <!-- MAIN SERVER FRAME                     -->
+  <!-- ===================================== -->
+  <rect x="24" y="178" width="772" height="384" rx="20" fill="#fafcff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <rect x="42" y="166" width="174" height="24" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <circle cx="57" cy="178" r="4" fill="#10b981" class="live-dot"/>
+  <text x="68" y="182" class="sans" font-size="12" font-weight="700" fill="#334155" letter-spacing="-0.01em">Go-S3-Engine Server</text>
+
+  <!-- LAYER 1: PROTOCOL & AUTH -->
+  <g filter="url(#shadow)">
+    <rect x="48" y="204" width="724" height="78" rx="15" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.6"/>
+    <!-- Custom HTTP -->
+    <rect x="66" y="218" width="212" height="50" rx="12" fill="#ffffff" stroke="#bae6fd" stroke-width="1.2"/>
+    <g transform="translate(80, 229)">
+      <circle cx="14" cy="14" r="11" fill="none" stroke="#0284c7" stroke-width="1.9"/>
+      <ellipse cx="14" cy="14" rx="5" ry="11" fill="none" stroke="#0284c7" stroke-width="1.5"/>
+      <path d="M3 14h22" stroke="#0284c7" stroke-width="1.5"/>
+    </g>
+    <text x="118" y="242" class="sans" font-size="14" font-weight="700" fill="#0f172a" letter-spacing="-0.015em">Custom HTTP</text>
+    <text x="118" y="258" class="mono" font-size="10.5" font-weight="500" fill="#64748b">net/http Handler</text>
+
+    <!-- SigV4 Auth -->
+    <rect x="304" y="218" width="212" height="50" rx="12" fill="#ffffff" stroke="#bae6fd" stroke-width="1.2"/>
+    <g transform="translate(318, 229)">
+      <circle cx="10" cy="12" r="5" fill="none" stroke="#d97706" stroke-width="2"/>
+      <path d="M14.5 14.5L23 23M19 19l3-3" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <text x="354" y="242" class="sans" font-size="14" font-weight="700" fill="#0f172a" letter-spacing="-0.015em">SigV4 Auth</text>
+    <text x="354" y="258" class="mono" font-size="10.5" font-weight="500" fill="#64748b">Header • Presigned</text>
+
+    <!-- aws-chunked -->
+    <rect x="542" y="218" width="212" height="50" rx="12" fill="#ffffff" stroke="#bae6fd" stroke-width="1.2"/>
+    <g transform="translate(556, 229)">
+      <polygon points="14,5 25,10.5 14,16 3,10.5" fill="none" stroke="#2563eb" stroke-width="1.9" stroke-linejoin="round"/>
+      <polyline points="3,15.5 14,21 25,15.5" fill="none" stroke="#2563eb" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="3,20.5 14,26 25,20.5" fill="none" stroke="#2563eb" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="593" y="242" class="sans" font-size="14" font-weight="700" fill="#0f172a" letter-spacing="-0.015em">aws-chunked</text>
+    <text x="593" y="258" class="mono" font-size="10.5" font-weight="500" fill="#64748b">S3 XML • Range</text>
+  </g>
+
+  <!-- LAYER 2: OBJECT SERVICE -->
+  <g filter="url(#shadow)">
+    <rect x="48" y="322" width="724" height="72" rx="15" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1.6"/>
+    <g transform="translate(74, 339)">
+      <rect width="38" height="38" rx="10" fill="#ddd6fe"/>
+      <g class="gear-spin">
+        <circle cx="19" cy="19" r="5" fill="none" stroke="#6d28d9" stroke-width="2.1"/>
+        <path d="M19 9v3M19 26v3M9 19h3M26 19h3M12 12l2.2 2.2M23.8 23.8L26 26M26 12l-2.2 2.2M14.2 23.8L12 26" stroke="#6d28d9" stroke-width="2.1" stroke-linecap="round"/>
+      </g>
+    </g>
+    <text x="126" y="356" class="sans" font-size="15.5" font-weight="700" fill="#0f172a" letter-spacing="-0.02em">ObjectService</text>
+    <text x="126" y="374" class="sans" font-size="11.5" font-weight="500" fill="#5b21b6">Orchestration • Reader Lease • Watermark</text>
+
+    <rect x="454" y="340" width="296" height="36" rx="18" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.4"/>
+    <text x="602" y="362" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#4c1d95">Write Order: (1) Blob → (2) Metadata</text>
+  </g>
+
+  <!-- LAYER 3 LEFT: DISTRIBUTED BLOBSTORE -->
+  <g filter="url(#shadow)">
+    <rect x="48" y="444" width="346" height="96" rx="15" fill="#dcfce7" stroke="#10b981" stroke-width="1.7" class="blob-card"/>
+    <g transform="translate(68, 464)">
+      <rect width="56" height="56" rx="14" fill="#bbf7d0"/>
+      <ellipse cx="28" cy="14" rx="9" ry="3.4" fill="#ffffff" stroke="#059669" stroke-width="1.7"/>
+      <path d="M19 14v7c0 1.9 4 3.4 9 3.4s9-1.5 9-3.4v-7" fill="#ffffff" stroke="#059669" stroke-width="1.7"/>
+      <ellipse cx="16" cy="34" rx="8.5" ry="3.1" fill="#ffffff" stroke="#059669" stroke-width="1.7"/>
+      <path d="M7.5 34v6.5c0 1.7 3.8 3.1 8.5 3.1s8.5-1.4 8.5-3.1V34" fill="#ffffff" stroke="#059669" stroke-width="1.7"/>
+      <ellipse cx="40" cy="34" rx="8.5" ry="3.1" fill="#ffffff" stroke="#059669" stroke-width="1.7"/>
+      <path d="M31.5 34v6.5c0 1.7 3.8 3.1 8.5 3.1s8.5-1.4 8.5-3.1V34" fill="#ffffff" stroke="#059669" stroke-width="1.7"/>
+    </g>
+    <text x="140" y="478" class="sans" font-size="15.5" font-weight="700" fill="#064e3b" letter-spacing="-0.02em">Distributed BlobStore</text>
+    <text x="140" y="499" class="mono" font-size="12" font-weight="600" fill="#047857">gRPC Quorum (N=3, W=2)</text>
+    <text x="140" y="519" class="sans" font-size="11.5" font-weight="500" fill="#065f46">XFS/ext4 • UUIDv7 • Erasure Coding</text>
+  </g>
+
+  <!-- LAYER 3 RIGHT: HA METADATASTORE -->
+  <g filter="url(#shadow)">
+    <rect x="426" y="444" width="346" height="96" rx="15" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.7" class="meta-card"/>
+    <g transform="translate(446, 464)">
+      <rect width="56" height="56" rx="14" fill="#fde68a"/>
+      <ellipse cx="28" cy="18" rx="11" ry="4.1" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+      <path d="M17 18v10c0 2.3 4.9 4.1 11 4.1s11-1.8 11-4.1V18" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+      <path d="M17 28v9c0 2.3 4.9 4.1 11 4.1s11-1.8 11-4.1v-9" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+      <circle cx="9" cy="28" r="3" fill="#d97706"/>
+      <circle cx="47" cy="28" r="3" fill="#d97706"/>
+      <path d="M12 28h5M39 28h5" stroke="#b45309" stroke-width="1.6"/>
+    </g>
+    <text x="518" y="478" class="sans" font-size="15.5" font-weight="700" fill="#78350f" letter-spacing="-0.02em">HA MetadataStore</text>
+    <text x="518" y="499" class="mono" font-size="12" font-weight="600" fill="#b45309">PostgreSQL • Raft HA</text>
+    <text x="518" y="519" class="sans" font-size="11.5" font-weight="500" fill="#92400e">6 Tables • Strong Consistency</text>
+  </g>
+
+  <!-- ===================================== -->
+  <!-- RIGHT SIDEBAR: BACKGROUND WORKERS     -->
+  <!-- ===================================== -->
+  <g filter="url(#shadow)">
+    <rect x="838" y="178" width="218" height="384" rx="20" fill="#fff1f2" stroke="#fda4af" stroke-width="1.6"/>
+    <text x="947" y="210" text-anchor="middle" class="sans" font-size="14.5" font-weight="700" fill="#9f1239" letter-spacing="-0.015em">Background Workers</text>
+    <text x="947" y="227" text-anchor="middle" class="sans" font-size="11.5" font-weight="500" fill="#be123c">Off Request Path</text>
+
+    <!-- GC Worker -->
+    <rect x="856" y="246" width="182" height="62" rx="13" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
+    <g transform="translate(870, 261)">
+      <rect width="32" height="32" rx="9" fill="#dcfce7"/>
+      <path d="M16 9l3.5 6h-7L16 9zM10 21l3-5.2M22 21l-3-5.2M12 22h8" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="912" y="274" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">GC Worker</text>
+    <text x="912" y="292" class="mono" font-size="10.5" font-weight="500" fill="#64748b">10s • 15m grace</text>
+
+    <!-- Orphan Scanner -->
+    <rect x="856" y="322" width="182" height="62" rx="13" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
+    <g transform="translate(870, 337)">
+      <rect width="32" height="32" rx="9" fill="#e0f2fe"/>
+      <circle cx="14.5" cy="14.5" r="5.5" fill="none" stroke="#0369a1" stroke-width="2"/>
+      <path d="M19 19l4.5 4.5" stroke="#0369a1" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <text x="912" y="350" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">Orphan Scanner</text>
+    <text x="912" y="368" class="mono" font-size="10.5" font-weight="500" fill="#64748b">1h • mtime &gt; 2h</text>
+
+    <!-- Bit-Rot Scrubber -->
+    <rect x="856" y="398" width="182" height="62" rx="13" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
+    <g transform="translate(870, 413)">
+      <rect width="32" height="32" rx="9" fill="#fef3c7"/>
+      <path d="M16 8l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9v-5l7-3z" fill="none" stroke="#b45309" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M13 16l2 2 4-4" fill="none" stroke="#b45309" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="912" y="426" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">Bit-Rot Scrubber</text>
+    <text x="912" y="444" class="mono" font-size="10.5" font-weight="500" fill="#64748b">CRC32C Repair</text>
+
+    <!-- Janitor & Cleanup -->
+    <rect x="856" y="474" width="182" height="62" rx="13" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
+    <g transform="translate(870, 489)">
+      <rect width="32" height="32" rx="9" fill="#fce7f3"/>
+      <path d="M11 23l10-10M17 11l4 4M9 21l2 2" stroke="#be185d" stroke-width="2" stroke-linecap="round"/>
+      <path d="M13 9v3M23 19h-3" stroke="#be185d" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <text x="912" y="502" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">Janitor &amp; Cleanup</text>
+    <text x="912" y="520" class="mono" font-size="10.5" font-weight="500" fill="#64748b">Multipart • /tmp</text>
+  </g>
+
+  <!-- ===================================== -->
+  <!-- BOTTOM STRIP: OBSERVABILITY           -->
+  <!-- ===================================== -->
+  <rect x="24" y="582" width="1032" height="52" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <g transform="translate(76, 594)">
+    <rect width="28" height="28" rx="8" fill="#e0f2fe"/>
+    <path d="M9 8h7l3 3v9H9V8z" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-linejoin="round"/>
+    <text x="38" y="19" class="sans" font-size="13" font-weight="700" fill="#0f172a">log/slog</text>
+    <text x="96" y="19" class="mono" font-size="11" fill="#64748b">JSON</text>
+  </g>
+  <g transform="translate(310, 594)">
+    <rect width="28" height="28" rx="8" fill="#ffedd5"/>
+    <path d="M14 7c2.5 3 4 5.2 4 8a4 4 0 1 1-8 0c0-2.8 1.5-5 4-8z" fill="none" stroke="#ea580c" stroke-width="1.8"/>
+    <text x="38" y="19" class="sans" font-size="13" font-weight="700" fill="#0f172a">Prometheus</text>
+    <text x="122" y="19" class="mono" font-size="11" fill="#64748b">Metrics</text>
+  </g>
+  <g transform="translate(566, 594)">
+    <rect width="28" height="28" rx="8" fill="#ede9fe"/>
+    <circle cx="9" cy="14" r="2.2" fill="#7c3aed"/>
+    <circle cx="19" cy="10" r="2.2" fill="#7c3aed"/>
+    <circle cx="19" cy="18" r="2.2" fill="#7c3aed"/>
+    <path d="M11 13.2l6-2.4M11 14.8l6 2.4" stroke="#7c3aed" stroke-width="1.6"/>
+    <text x="38" y="19" class="sans" font-size="13" font-weight="700" fill="#0f172a">OpenTelemetry</text>
+    <text x="142" y="19" class="mono" font-size="11" fill="#64748b">Tracing</text>
+  </g>
+  <g transform="translate(822, 594)">
+    <rect width="28" height="28" rx="8" fill="#fef3c7"/>
+    <polygon points="15,6 8,15 14,15 13,22 20,13 14,13" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linejoin="round"/>
+    <text x="38" y="19" class="sans" font-size="13" font-weight="700" fill="#0f172a">Chaos &amp; Bench</text>
+    <text x="140" y="19" class="mono" font-size="11" fill="#64748b">warp • fio</text>
+  </g>
+
+  <!-- ===================================== -->
+  <!-- ANIMATED CONNECTORS                   -->
+  <!-- ===================================== -->
+  <path d="M 415 106 L 491 106" fill="none" stroke="#64748b" stroke-width="2" class="flow-fast" marker-end="url(#arrSlate)"/>
+  <path d="M 617 140 L 617 199" fill="none" stroke="#64748b" stroke-width="2" class="flow-fast" marker-end="url(#arrSlate)"/>
+  <rect x="625" y="156" width="48" height="20" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="649" y="170" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#475569">:9000</text>
+
+  <path d="M 410 282 L 410 317" fill="none" stroke="#64748b" stroke-width="2" class="flow-fast" marker-end="url(#arrSlate)"/>
+  <path d="M 355 394 L 355 418 Q 355 424 349 424 L 227 424 Q 221 424 221 430 L 221 439" fill="none" stroke="#10b981" stroke-width="2.2" class="flow-fast" marker-end="url(#arrGreen)"/>
+  <path d="M 465 394 L 465 418 Q 465 424 471 424 L 593 424 Q 599 424 599 430 L 599 439" fill="none" stroke="#0284c7" stroke-width="2.2" class="flow-fast" marker-end="url(#arrBlue)"/>
+
+  <path d="M 838 492 L 777 492" fill="none" stroke="#f43f5e" stroke-width="1.9" class="flow-slow" marker-end="url(#arrRose)"/>
+  <path d="M 838 524 L 814 524 Q 808 524 808 530 L 808 548 Q 808 554 802 554 L 227 554 Q 221 554 221 548 L 221 545" fill="none" stroke="#f43f5e" stroke-width="1.8" class="flow-slow" marker-end="url(#arrRose)"/>
+
+  <!-- ===================================== -->
+  <!-- SMIL ANIMATED DATA ORBS (ZERO JS!)    -->
+  <!-- ===================================== -->
+  <!-- 1. Write Packet: Clients -> Proxy -> Service -> (1) BlobStore -->
+  <circle r="5.5" fill="#10b981" stroke="#ffffff" stroke-width="2" filter="url(#glowGreen)">
+    <animateMotion dur="5.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.62;1" calcMode="linear">
+      <mpath href="#mWriteBlob"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.05;0.58;0.66;1" dur="5.4s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- 2. Write Commit: Service -> (2) MetadataStore right after BlobStore -->
+  <circle r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2" filter="url(#glowGreen)">
+    <animateMotion dur="5.4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.62;0.88;1" calcMode="linear">
+      <mpath href="#mWriteMeta"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.60;0.64;0.85;0.92;1" dur="5.4s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- 3. Read Packet (Sky Blue) -->
+  <circle r="5.5" fill="#0284c7" stroke="#ffffff" stroke-width="2" filter="url(#glowBlue)">
+    <animateMotion dur="5.4s" begin="2.7s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.66;1" calcMode="linear">
+      <mpath href="#mReadPath"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.05;0.62;0.70;1" dur="5.4s" begin="2.7s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- 4. Worker Orbs (Coral) -->
+  <circle r="4.5" fill="#f43f5e" stroke="#ffffff" stroke-width="1.6" filter="url(#glowRose)">
+    <animateMotion dur="2.4s" repeatCount="indefinite">
+      <mpath href="#mWorkMeta"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+
+  <circle r="4.5" fill="#f43f5e" stroke="#ffffff" stroke-width="1.6" filter="url(#glowRose)">
+    <animateMotion dur="4.2s" begin="0.8s" repeatCount="indefinite">
+      <mpath href="#mWorkBlob"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="4.2s" begin="0.8s" repeatCount="indefinite"/>
+  </circle>
+</svg>

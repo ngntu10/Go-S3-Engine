@@ -1,21 +1,25 @@
 # Project Memory — Mini Object Storage (S3-Compatible) in Go
 
-> Living memory log for `/Users/ngntu10/vscode/distributed-storage`.
+> Living memory log for `/Users/ngntu10/vscode/Go-S3-Engine` (`module github.com/ngntu10/Go-S3-Engine`).
 > Keep this file updated continuously after every milestone, design decision, schema change, bug/pitfall discovery, or benchmark run.
 
 ---
 
-## 1. Current Status
+## 1. Current Status & Working Preferences
 
+- **Working Style (IMPORTANT):** Always go **step-by-step** — brainstorm & explain the design/concepts of each module first (using concrete examples/diagrams), wait for user understanding & confirmation, and **only then** write code for that single module. Keep tests minimal (only smoke/core main-flow tests, no exhaustive/detailed edge-case test suites unless asked).
+- **Local Dev Environment:** macOS `darwin/arm64` (APFS), Go `1.27.4` at `/opt/homebrew/bin/go`. (Use Linux VM / VPS for XFS/ext4 `warp` + `fio` benchmarks and `LazyFS`/`dm-flakey` tests.)
+- **README & Visuals Convention:** Public `README.md` is 100% English and describes the complete unified architecture (no "Mốc" labels), with spacious icon-first animated SVGs on pure white background (`docs/assets/architecture.svg`, `docs/assets/datapaths-techstack.svg`, `docs/assets/schema-erd.svg`).
 - **Active Milestone:** Mốc 1 — Single-Node Mini Object Storage (Go + PostgreSQL + Local FS)
-- **Phase:** Initialized (context handoff & design spec ingested; workspace empty, ready for project scaffolding & Mốc 1 implementation)
-- **Next Suggested Steps:**
-  1. Initialize Go module (`go.mod`), repo structure (`cmd/`, `internal/`, `migrations/`), `docker-compose.yml` (PostgreSQL, Prometheus, Grafana), and `Makefile`.
-  2. Write `migrations/00001_init.sql` (goose) with the 6-table schema + all required indexes & cascades.
-  3. Build & test SigV4 (`internal/auth`) against real `aws-sdk-go-v2` signatures first (highest compatibility risk).
-  4. Build `internal/blob/localfs` (atomic write, `sync.Pool`, `fsync` file+dir, disk watermark, active-reader lease, lazy CRC32C reader).
-  5. Build `internal/metadata/postgres`, `internal/service`, `internal/protocol` (including `aws-chunked`), and `internal/workers`.
-  6. Build `cmd/crash-harness` + integration/compatibility/model-based tests + Linux benchmarks (`warp` + `fio`).
+- **Progress Checklist:**
+  - [x] **Docs & Visuals:** Full English `README.md` + animated `architecture.svg`, `datapaths-techstack.svg`, and draw.io-style `schema-erd.svg`.
+  - [x] **Step 0 — Code Architecture & Scaffolding:** `go.mod`, `Makefile`, `docker-compose.yml`, `.env.example`, `.gitignore`, `deploy/prometheus/prometheus.yml`, plus `internal/blob/store.go` & `internal/metadata/store.go` interfaces.
+  - [x] **Step 1 — Metadata Schema (6 Tables):** `migrations/00001_init.sql` (goose) reviewed & verified against all mandatory indexes & `ON DELETE CASCADE`.
+  - [x] **Step 2 — LocalFS BlobStore:** `internal/blob/uuidv7.go`, `internal/blob/lease.go`, `internal/blob/reader.go`, `internal/blob/localfs/store.go` + unit tests (`go test -race ./internal/blob/...` passing, including bit-rot hold-last-chunk test).
+  - [ ] **Step 3 (NEXT) — Auth (`internal/auth`):** Brainstorm first, then implement SigV4 (header + Presigned URL), AES-256-GCM encrypted credentials, log redaction, and tests against real `aws-sdk-go-v2` signatures.
+  - [ ] **Step 4 — Metadata Store (`internal/metadata/postgres`):** Brainstorm first, then implement `pgx/v5` store (`FOR UPDATE`/`FOR SHARE`, `ListObjectsV2` range seek & HMAC continuation token, zero-copy multipart, GC/janitor queries).
+  - [ ] **Step 5 — Service & Protocol (`internal/service`, `internal/protocol`):** Brainstorm first, then implement `ObjectService`, custom `http.Handler`, `aws-chunked`, S3 XML, Range, `Expect: 100-continue`, Slowloris per-chunk deadlines.
+  - [ ] **Step 6 — Workers, Entrypoint & Verification:** `internal/workers` (GC, Orphan Scanner, Multipart Janitor, Startup Cleanup), `cmd/s3server`, `cmd/crash-harness`, integration/chaos tests, and Linux benchmarks (`warp` + `fio`).
 
 ---
 
@@ -223,3 +227,5 @@ CREATE INDEX idx_gc_queue_not_before ON gc_queue (not_before);
 ## 10. Session Log
 
 - **2026-12-04:** Ingested full Project Context Handoff + 17-page Mốc 1 Design Doc PDF. Reconciled Java Design Doc → finalized Go stack, 5 resolved open decisions, and all 7 mandatory technical pitfalls. Created persistent workspace rules (`AGENTS.md`) and living memory (`MEMORY.md`) with continuous-update protocol.
+- **2026-12-04:** Authored complete-architecture `README.md` with two pure-CSS/SMIL animated vector diagrams (`docs/assets/architecture.svg` and `docs/assets/datapaths-techstack.svg`) on white background.
+- **2026-12-05:** Completed project scaffolding (`go.mod`, `Makefile`, `docker-compose.yml`, `migrations/00001_init.sql`, `docs/assets/schema-erd.svg`), `blob.Store` + `metadata.Store` interfaces, `LeaseRegistry`, UUIDv7 (`github.com/google/uuid`), `internal/blob/localfs` (`golang.org/x/sys/unix` Statfs, 5-step atomic write, `sync.Pool`, `CleanupTmp`, `WalkBlobs`), and `blob.StreamSegments` (lazy FD, Range seek, hold-last-chunk CRC32C bit-rot detection). All tests pass with `go test -race ./internal/blob/...`.

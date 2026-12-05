@@ -1,0 +1,46 @@
+SHELL := /bin/zsh
+GO ?= go
+DATABASE_URL ?= postgres://s3engine:s3engine@localhost:5432/s3engine?sslmode=disable
+
+.PHONY: help build test test-race lint fmt up down migrate-up migrate-down run crash-test
+
+help:
+	@echo "Available targets:"
+	@echo "  make build        - Build s3server and crash-harness binaries into bin/"
+	@echo "  make test         - Run unit tests"
+	@echo "  make test-race    - Run unit tests with race detector"
+	@echo "  make fmt          - Format all Go files"
+	@echo "  make up           - Start PostgreSQL, Prometheus, Grafana via Docker Compose"
+	@echo "  make down         - Stop local Docker Compose stack"
+	@echo "  make migrate-up   - Run goose SQL migrations up"
+	@echo "  make migrate-down - Roll back latest goose SQL migration"
+	@echo "  make run          - Run s3server with GOMEMLIMIT=512MiB"
+
+build:
+	@mkdir -p bin
+	$(GO) build -o bin/s3server ./cmd/s3server
+	$(GO) build -o bin/crash-harness ./cmd/crash-harness
+
+test:
+	$(GO) test -v ./...
+
+test-race:
+	$(GO) test -race -count=1 ./...
+
+fmt:
+	$(GO) fmt ./...
+
+up:
+	docker compose up -d
+
+down:
+	docker compose down
+
+migrate-up:
+	goose -dir migrations postgres "$(DATABASE_URL)" up
+
+migrate-down:
+	goose -dir migrations postgres "$(DATABASE_URL)" down
+
+run:
+	GOMEMLIMIT=512MiB $(GO) run ./cmd/s3server

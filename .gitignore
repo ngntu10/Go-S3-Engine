@@ -1,0 +1,17 @@
+# Binaries & build artifacts
+bin/
+*.exe
+*.out
+*.test
+coverage.out
+
+# Local data & scratch directories
+data/
+cluster/
+.env
+
+# OS & editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp
