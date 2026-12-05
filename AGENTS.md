@@ -2,6 +2,12 @@
 
 > **Always-on workspace instructions.** Read `MEMORY.md` at the start of work to check current progress, ADRs, and open items.
 > **Continuous Memory Protocol (MANDATORY):** Whenever an architectural decision is made or revised, a schema/API contract changes, a new technical pitfall is discovered, a milestone/task is completed, or benchmark/test results are recorded, you **MUST** update `MEMORY.md` (and this `AGENTS.md` if core invariants, architecture, or coding rules change) before finishing your turn.
+>
+> **Working Style Preferences (ALWAYS FOLLOW):**
+> - **Step-by-step brainstorming first:** Before coding any new module, brainstorm and explain the design/concepts clearly (with concrete examples or diagrams) and wait for user confirmation before writing code.
+> - **Minimal main-flow tests:** Keep unit tests concise and focused on the main happy-path / core flow; do not write exhaustive edge-case test suites unless explicitly requested.
+> - **Prefer standard libraries from the tech stack:** Always use the chosen libraries (`google/uuid`, `golang.org/x/sys/unix`, `jackc/pgx/v5`, etc.) rather than hand-rolling replacements.
+> - **Public README & diagrams:** Write `README.md` in English describing the complete unified architecture (no milestone/"Mốc" labels), with spacious icon-first animated SVGs on a pure white background.
 
 ---
 
