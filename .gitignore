@@ -15,3 +15,7 @@ cluster/
 .idea/
 .vscode/
 *.swp
+
+# Local AI agent rules & memory (keep local only, never push to GitHub)
+AGENTS.md
+MEMORY.md
