@@ -126,6 +126,8 @@ Every write follows a strict durability pipeline designed to survive crashes and
 
 ## Metadata Schema & Background Workers
 
+> For a deep dive into the 6-table PostgreSQL ERD, row-locking flows (`FOR UPDATE` / `FOR SHARE`), zero-copy multipart assembly, and `ListObjectsV2` Seek-Jump pagination with animated diagrams, see [docs/metadata-flows.md](docs/metadata-flows.md).
+
 ### 6 Core Metadata Tables
 
 | Table | Purpose & Indexing Strategy |

@@ -1,0 +1,314 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 700" width="1140" height="700" role="img" aria-label="Go-S3-Engine PostgreSQL Metadata and Concurrency Flows">
+  <defs>
+    <style>
+      .sans {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      .mono {
+        font-family: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+      @keyframes dashFlow {
+        from { stroke-dashoffset: 24; }
+        to   { stroke-dashoffset: 0; }
+      }
+      .flow-fast {
+        stroke-dasharray: 6 5;
+        animation: dashFlow 1.15s linear infinite;
+      }
+      .flow-med {
+        stroke-dasharray: 5 5;
+        animation: dashFlow 1.6s linear infinite;
+      }
+    </style>
+
+    <!-- Draw.io dot grid -->
+    <pattern id="dotGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#e2e8f0" />
+    </pattern>
+
+    <filter id="cardShadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.055"/>
+    </filter>
+    <filter id="glowBlue" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowGreen" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowAmber" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <marker id="arrIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- Motion paths in Panel 1 (relative to translate(28, 64)) -->
+    <path id="mPutOverwrite" d="M 184 80 L 398 80"/>
+    <path id="mPutRetry" d="M 109 106 L 109 269 L 14 269 L 14 80 L 34 80"/>
+
+    <!-- Motion paths in Panel 2 (relative to translate(580, 64)) -->
+    <path id="mPart1" d="M 138 68 L 160 68 L 160 103 L 346 103"/>
+    <path id="mPart2" d="M 138 103 L 346 103"/>
+    <path id="mPart3" d="M 138 138 L 160 138 L 160 103 L 346 103"/>
+    <path id="mComplete" d="M 138 242 L 346 242"/>
+
+    <!-- Motion path in Panel 3 (relative to translate(28, 406)) -->
+    <path id="mSeekJump" d="M 265 118 Q 515 48 766 118"/>
+  </defs>
+
+  <!-- Pure White Draw.io Grid Canvas -->
+  <rect x="0" y="0" width="1140" height="700" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="1" y="1" width="1138" height="698" rx="13" fill="url(#dotGrid)"/>
+
+  <!-- Header -->
+  <text x="28" y="38" class="sans" font-size="19.5" font-weight="700" fill="#0f172a" letter-spacing="-0.02em">PostgreSQL Metadata Flows — Locking, Zero-Copy &amp; Seek-Jump</text>
+  <g transform="translate(768, 22)">
+    <circle cx="8" cy="8" r="4.5" fill="#10b981"/>
+    <text x="18" y="12" class="sans" font-size="11.5" font-weight="600" fill="#475569">Parallel / Commit</text>
+    <circle cx="136" cy="8" r="4.5" fill="#e11d48"/>
+    <text x="146" y="12" class="sans" font-size="11.5" font-weight="600" fill="#475569">Exclusive / Retry</text>
+    <circle cx="264" cy="8" r="4.5" fill="#0284c7"/>
+    <text x="274" y="12" class="sans" font-size="11.5" font-weight="600" fill="#475569">Seek-Jump</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- PANEL 1: PutObject Concurrent Overwrite & Race Retry      -->
+  <!-- ========================================================= -->
+  <g transform="translate(28, 64)">
+    <rect width="532" height="320" rx="14" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <path d="M 0 14 Q 0 0 14 0 L 518 0 Q 532 0 532 14 L 532 36 L 0 36 Z" fill="#4f46e5"/>
+    <text x="16" y="23" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">1. PutObject — Concurrent Overwrite &amp; Race Retry</text>
+    <text x="516" y="22" text-anchor="end" class="mono" font-size="10.5" fill="#e0e7ff">ReadCommitted</text>
+
+    <!-- Arrows -->
+    <line x1="184" y1="80" x2="218" y2="80" stroke="#10b981" stroke-width="2" class="flow-fast" marker-end="url(#arrGreen)"/>
+    <text x="201" y="72" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#047857">exists</text>
+
+    <line x1="364" y1="80" x2="394" y2="80" stroke="#10b981" stroke-width="2" class="flow-fast" marker-end="url(#arrGreen)"/>
+
+    <line x1="109" y1="106" x2="109" y2="146" stroke="#4f46e5" stroke-width="2" class="flow-med" marker-end="url(#arrIndigo)"/>
+    <text x="117" y="130" class="mono" font-size="9.5" font-weight="600" fill="#4338ca">not found</text>
+
+    <line x1="184" y1="177" x2="218" y2="177" stroke="#10b981" stroke-width="2" class="flow-fast" marker-end="url(#arrGreen)"/>
+    <text x="201" y="169" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#047857">1 row</text>
+
+    <line x1="109" y1="204" x2="109" y2="240" stroke="#e11d48" stroke-width="2" class="flow-med" marker-end="url(#arrRose)"/>
+    <text x="117" y="226" class="mono" font-size="9.5" font-weight="700" fill="#be123c">0 rows (race)</text>
+
+    <line x1="184" y1="269" x2="218" y2="269" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arrRose)"/>
+
+    <!-- Retry Loop on left gutter -->
+    <path d="M 34 269 L 14 269 L 14 80 L 30 80" fill="none" stroke="#e11d48" stroke-width="1.8" class="flow-med" marker-end="url(#arrRose)"/>
+    <rect x="3" y="156" width="22" height="34" rx="6" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="14" y="177" text-anchor="middle" class="mono" font-size="8.5" font-weight="700" fill="#be123c" transform="rotate(-90 14 173)">retry</text>
+
+    <!-- Boxes -->
+    <!-- SELECT FOR UPDATE -->
+    <rect x="34" y="54" width="150" height="52" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+    <text x="109" y="76" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#312e81">SELECT FOR UPDATE</text>
+    <text x="109" y="94" text-anchor="middle" class="sans" font-size="10.5" fill="#4338ca">Lock row &amp; get old_id</text>
+
+    <!-- Old segs -> gc_queue -->
+    <rect x="222" y="54" width="142" height="52" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+    <text x="293" y="76" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#065f46">DELETE old segs</text>
+    <text x="293" y="94" text-anchor="middle" class="sans" font-size="10.5" fill="#047857">old blobs → gc_queue</text>
+
+    <!-- UPDATE + COMMIT -->
+    <rect x="398" y="54" width="116" height="52" rx="10" fill="#dcfce7" stroke="#10b981" stroke-width="1.6"/>
+    <text x="456" y="76" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#064e3b">UPDATE + seg</text>
+    <text x="456" y="94" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#047857">COMMIT ✓</text>
+
+    <!-- INSERT ON CONFLICT -->
+    <rect x="34" y="150" width="150" height="54" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="109" y="172" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0f172a">INSERT objects</text>
+    <text x="109" y="190" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#475569">ON CONFLICT NOTHING</text>
+
+    <!-- INSERT Segment + COMMIT -->
+    <rect x="222" y="150" width="142" height="54" rx="10" fill="#dcfce7" stroke="#10b981" stroke-width="1.6"/>
+    <text x="293" y="172" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#064e3b">INSERT segment</text>
+    <text x="293" y="190" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#047857">COMMIT ✓</text>
+
+    <!-- Race Check -->
+    <rect x="34" y="244" width="150" height="50" rx="10" fill="#fff1f2" stroke="#fb7185" stroke-width="1.5"/>
+    <text x="109" y="265" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#9f1239">Concurrent Insert?</text>
+    <text x="109" y="282" text-anchor="middle" class="sans" font-size="10" fill="#be123c">Normal PUT → loop retry</text>
+
+    <!-- If-None-Match 412 -->
+    <rect x="222" y="244" width="292" height="50" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <text x="368" y="265" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#be123c">If-None-Match: * → 412</text>
+    <text x="368" y="282" text-anchor="middle" class="sans" font-size="10.5" fill="#9f1239">Enqueue newly written blob to gc_queue</text>
+
+    <!-- Animated Orbs in Panel 1 -->
+    <circle r="4.5" fill="#10b981" stroke="#ffffff" stroke-width="1.6" filter="url(#glowGreen)">
+      <animateMotion dur="3.2s" repeatCount="indefinite">
+        <mpath href="#mPutOverwrite"/>
+      </animateMotion>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="3.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="4" fill="#e11d48" stroke="#ffffff" stroke-width="1.5">
+      <animateMotion dur="4.2s" repeatCount="indefinite">
+        <mpath href="#mPutRetry"/>
+      </animateMotion>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.92;1" dur="4.2s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- PANEL 2: Multipart FOR SHARE vs FOR UPDATE + Zero-Copy    -->
+  <!-- ========================================================= -->
+  <g transform="translate(580, 64)">
+    <rect width="532" height="320" rx="14" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <path d="M 0 14 Q 0 0 14 0 L 518 0 Q 532 0 532 14 L 532 36 L 0 36 Z" fill="#d97706"/>
+    <text x="16" y="23" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">2. Multipart — FOR SHARE vs FOR UPDATE &amp; Zero-Copy</text>
+    <text x="516" y="22" text-anchor="end" class="mono" font-size="10.5" fill="#fef3c7">Row Locking</text>
+
+    <!-- Parallel UploadPart connectors -->
+    <path d="M 138 68 L 160 68 L 160 103 L 178 103" fill="none" stroke="#10b981" stroke-width="1.9" class="flow-fast" marker-end="url(#arrGreen)"/>
+    <line x1="138" y1="103" x2="178" y2="103" stroke="#10b981" stroke-width="1.9" class="flow-fast" marker-end="url(#arrGreen)"/>
+    <path d="M 138 138 L 160 138 L 160 103 L 178 103" fill="none" stroke="#10b981" stroke-width="1.9" class="flow-fast" marker-end="url(#arrGreen)"/>
+    <line x1="306" y1="103" x2="342" y2="103" stroke="#10b981" stroke-width="2" class="flow-fast" marker-end="url(#arrGreen)"/>
+
+    <!-- 3 UploadPart pills -->
+    <rect x="20" y="54" width="118" height="28" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.3"/>
+    <text x="79" y="72" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#065f46">UploadPart #1</text>
+
+    <rect x="20" y="89" width="118" height="28" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.3"/>
+    <text x="79" y="107" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#065f46">UploadPart #2</text>
+
+    <rect x="20" y="124" width="118" height="28" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.3"/>
+    <text x="79" y="142" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#065f46">UploadPart #3</text>
+
+    <!-- FOR SHARE Box -->
+    <rect x="182" y="76" width="124" height="54" rx="11" fill="#dcfce7" stroke="#10b981" stroke-width="1.7"/>
+    <text x="244" y="99" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#064e3b">FOR SHARE</text>
+    <text x="244" y="117" text-anchor="middle" class="sans" font-size="10.5" fill="#047857">Parallel OK ✓</text>
+
+    <!-- multipart_parts Box -->
+    <rect x="346" y="76" width="166" height="54" rx="11" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
+    <text x="429" y="98" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#9a3412">multipart_parts</text>
+    <text x="429" y="116" text-anchor="middle" class="sans" font-size="10.5" fill="#c2410c">Upsert • old → gc_queue</text>
+
+    <!-- Serialization Barrier -->
+    <line x1="20" y1="176" x2="512" y2="176" stroke="#fda4af" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <rect x="110" y="164" width="312" height="24" rx="12" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="266" y="180" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#be123c">FOR UPDATE waits for all FOR SHARE to commit</text>
+
+    <!-- Complete / Abort connectors -->
+    <line x1="138" y1="242" x2="178" y2="242" stroke="#e11d48" stroke-width="2" class="flow-med" marker-end="url(#arrRose)"/>
+    <line x1="306" y1="242" x2="342" y2="242" stroke="#d97706" stroke-width="2" class="flow-med" marker-end="url(#arrAmber)"/>
+
+    <!-- Complete / Abort Box -->
+    <rect x="20" y="215" width="118" height="54" rx="10" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="79" y="238" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#92400e">Complete /</text>
+    <text x="79" y="255" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#92400e">Abort</text>
+
+    <!-- FOR UPDATE Box -->
+    <rect x="182" y="215" width="124" height="54" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.7"/>
+    <text x="244" y="238" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#881337">FOR UPDATE</text>
+    <text x="244" y="256" text-anchor="middle" class="sans" font-size="10.5" fill="#be123c">Exclusive Lock</text>
+
+    <!-- Zero-Copy Commit Box -->
+    <rect x="346" y="201" width="166" height="82" rx="11" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.6"/>
+    <text x="429" y="222" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#134e4a">Zero-Copy Commit</text>
+    <text x="429" y="241" text-anchor="middle" class="mono" font-size="10" fill="#0f766e">parts → object_segments</text>
+    <text x="429" y="257" text-anchor="middle" class="mono" font-size="10" fill="#0f766e">unused → gc_queue</text>
+    <text x="429" y="273" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#047857">result_etag (idempotent)</text>
+
+    <!-- Animated Orbs in Panel 2 -->
+    <circle r="4" fill="#10b981" stroke="#ffffff" stroke-width="1.4" filter="url(#glowGreen)">
+      <animateMotion dur="2.1s" repeatCount="indefinite"><mpath href="#mPart1"/></animateMotion>
+    </circle>
+    <circle r="4" fill="#10b981" stroke="#ffffff" stroke-width="1.4" filter="url(#glowGreen)">
+      <animateMotion dur="2.1s" begin="0.7s" repeatCount="indefinite"><mpath href="#mPart2"/></animateMotion>
+    </circle>
+    <circle r="4" fill="#10b981" stroke="#ffffff" stroke-width="1.4" filter="url(#glowGreen)">
+      <animateMotion dur="2.1s" begin="1.4s" repeatCount="indefinite"><mpath href="#mPart3"/></animateMotion>
+    </circle>
+    <circle r="4.5" fill="#d97706" stroke="#ffffff" stroke-width="1.5" filter="url(#glowAmber)">
+      <animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#mComplete"/></animateMotion>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="3.4s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- PANEL 3: ListObjectsV2 Seek-Jump & ContinuationToken      -->
+  <!-- ========================================================= -->
+  <g transform="translate(28, 406)">
+    <rect width="1084" height="266" rx="14" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.5" filter="url(#cardShadow)"/>
+    <path d="M 0 14 Q 0 0 14 0 L 1070 0 Q 1084 0 1084 14 L 1084 36 L 0 36 Z" fill="#0284c7"/>
+    <text x="16" y="23" class="sans" font-size="13.5" font-weight="700" fill="#ffffff">3. ListObjectsV2 — B-tree Range Scan (COLLATE "C"), Seek-Jump &amp; Stateless ContinuationToken</text>
+    <text x="1068" y="22" text-anchor="end" class="mono" font-size="10.5" fill="#e0f2fe">O(log M) jump</text>
+
+    <!-- Query Example Pill -->
+    <rect x="24" y="48" width="388" height="26" rx="13" fill="#f0f9ff" stroke="#bae6fd"/>
+    <text x="38" y="65" class="mono" font-size="11" font-weight="600" fill="#0369a1">GET /media?list-type=2&amp;delimiter=/&amp;max-keys=2</text>
+
+    <!-- Seek-Jump Curved Arch over 999k skipped rows -->
+    <path d="M 265 118 Q 515 48 762 114" fill="none" stroke="#0284c7" stroke-width="2.4" class="flow-fast" marker-end="url(#arrSky)"/>
+    <rect x="434" y="54" width="230" height="24" rx="12" fill="#e0f2fe" stroke="#38bdf8"/>
+    <text x="549" y="70" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#0369a1">Seek: '/' (0x2F)+1 → "logs0" (&gt;=)</text>
+
+    <!-- B-tree Ordered Row Strip -->
+    <!-- Key 1 -->
+    <rect x="24" y="118" width="134" height="58" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+    <text x="91" y="143" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#1e3a8a">"a.txt"</text>
+    <text x="91" y="163" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#2563eb">Object #1 ✓</text>
+
+    <!-- Arrow 1->2 -->
+    <line x1="158" y1="147" x2="178" y2="147" stroke="#94a3b8" stroke-width="1.6"/>
+
+    <!-- Key 2 -->
+    <rect x="182" y="118" width="166" height="58" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.7"/>
+    <text x="265" y="143" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#134e4a">"logs/000001.log"</text>
+    <text x="265" y="163" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#0d9488">CommonPrefix "logs/"</text>
+
+    <!-- Skipped 999k Block -->
+    <rect x="372" y="118" width="292" height="58" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <text x="518" y="143" text-anchor="middle" class="mono" font-size="11.5" fill="#94a3b8">"logs/000002.log"  ⋯  "logs/999999.log"</text>
+    <text x="518" y="163" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#64748b">999,998 rows SKIPPED via B-tree jump</text>
+
+    <!-- Key 4 (Landing target >= "logs0") -->
+    <rect x="688" y="118" width="156" height="58" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+    <text x="766" y="143" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#064e3b">"logs0.txt"</text>
+    <text x="766" y="163" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#059669">Page 2: key &gt;= "logs0"</text>
+
+    <!-- Arrow 4->5 -->
+    <line x1="844" y1="147" x2="864" y2="147" stroke="#94a3b8" stroke-width="1.6"/>
+
+    <!-- Key 5 -->
+    <rect x="868" y="118" width="192" height="58" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+    <text x="964" y="143" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#1e3a8a">"z.txt"</text>
+    <text x="964" y="163" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#2563eb">Page 2 Object ✓</text>
+
+    <!-- Animated Sky Orb Leaping the Arch -->
+    <circle r="5.5" fill="#0284c7" stroke="#ffffff" stroke-width="2" filter="url(#glowBlue)">
+      <animateMotion dur="2.6s" repeatCount="indefinite">
+        <mpath href="#mSeekJump"/>
+      </animateMotion>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.92;1" dur="2.6s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Bottom Stateless Token Strip -->
+    <rect x="24" y="198" width="1036" height="48" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.3"/>
+    <rect x="38" y="210" width="154" height="24" rx="8" fill="#4f46e5"/>
+    <text x="115" y="226" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#ffffff">ContinuationToken</text>
+    <text x="208" y="226" class="mono" font-size="11.5" font-weight="600" fill="#312e81">base64url({"k":"logs0","g":true}) + "." + HMAC-SHA256</text>
+    <text x="1044" y="226" text-anchor="end" class="sans" font-size="11.5" font-weight="600" fill="#4338ca">Stateless • Tamper-Proof • Resumes with &gt;=</text>
+  </g>
+</svg>
