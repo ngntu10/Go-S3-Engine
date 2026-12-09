@@ -105,7 +105,7 @@ Every write follows a strict durability pipeline designed to survive crashes and
 - **Zero-Copy Multipart Assembly:** Objects are modeled as ordered sequences of immutable `object_segments`. `CompleteMultipartUpload` validates part ETags and stitches part `blob_id`s into `object_segments` in milliseconds without copying a single byte on disk, even for `50 GiB` objects.
 - **Row-Level Concurrency Control:**
   - `PutObject` locks existing rows `FOR UPDATE` (or uses `INSERT ... ON CONFLICT DO NOTHING` for `If-None-Match: *` create-only semantics).
-  - `UploadPart` streams and `fsync`s the blob **before** opening a DB transaction, then locks `multipart_uploads` with **`FOR SHARE`** — allowing parallel part uploads while serializing cleanly against `Complete` and `Abort`.
+  - `UploadPart` streams and `fsync`s the blob **before** opening a DB transaction, then locks `multipart_upload_sessions` with **`FOR SHARE`** — allowing parallel part uploads while serializing cleanly against `Complete` and `Abort`.
   - `CompleteMultipartUpload` & `AbortMultipartUpload` lock with **`FOR UPDATE`**; `Complete` persists `result_etag` so network retries are strictly idempotent.
 - **Fast `ListObjectsV2` Seek-Jump Pagination:** Keys use PostgreSQL `COLLATE "C"` B-tree range predicates (`key >= lower AND key < upper`) instead of `LIKE`. When encountering a `CommonPrefix` `P` (single ASCII delimiter `0x01..0x7E`), the cursor jumps directly past the prefix by incrementing its final byte and resuming with **`>=`** via stateless HMAC-signed continuation tokens.
 - **HTTP Hardening:** No global `http.Server.ReadTimeout` or `WriteTimeout` (which breaks large transfers); enforces `ReadHeaderTimeout: 10s`, per-chunk idle deadlines, and concurrency caps returning S3-standard `503 SlowDown`.
@@ -135,7 +135,7 @@ Every write follows a strict durability pipeline designed to survive crashes and
 | `buckets` | Bucket registry and `owner_key` access control. |
 | `objects` | PK `(bucket_id, key COLLATE "C")`, newly generated `object_id` UUID per overwrite, `size`, `etag`, `content_type`, `user_meta` (`jsonb`). |
 | `object_segments` | Ordered `(object_id, seq)` → `blob_id`, `length`, `crc32c`. Indexed on `(blob_id)` for fast orphan verification. |
-| `multipart_uploads` | Upload lifecycle (`active`, `completed`, `aborted`), `result_etag` for idempotent completion, `ON DELETE CASCADE` from `buckets`, partial indexes on `WHERE status = 'active'`. |
+| `multipart_upload_sessions` | Upload lifecycle (`active`, `completed`, `aborted`), `result_etag` for idempotent completion, `ON DELETE CASCADE` from `buckets`, partial indexes on `WHERE status = 'active'`. |
 | `multipart_parts` | Uploaded parts `1..10000` with `blob_id`, `size`, `etag`, `crc32c`. Indexed on `(blob_id)` with `ON DELETE CASCADE`. |
 | `gc_queue` | Delayed blob deletion queue indexed by `not_before` (default 15-minute grace period). |
 

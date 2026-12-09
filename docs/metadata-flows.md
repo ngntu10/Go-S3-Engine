@@ -13,7 +13,7 @@ This document details the PostgreSQL metadata schema (`migrations/00001_init.sql
 Key schema invariants:
 - **`objects.key COLLATE "C"` + `PRIMARY KEY (bucket_id, key)`:** Maintains a B-tree ordered key index sorted strictly by UTF-8 byte order (matching AWS S3 `ListObjectsV2`).
 - **Fresh `object_id` UUID on every overwrite:** Cleanly separates superseded `object_segments` rows from the new version inside the overwrite transaction.
-- **`ON DELETE CASCADE` on `multipart_uploads.bucket_id`:** Ensures `DeleteBucket` never fails on historical `completed`/`aborted` rows after verifying zero `objects` and zero `active` uploads.
+- **`ON DELETE CASCADE` on `multipart_upload_sessions.bucket_id`:** Ensures `DeleteBucket` never fails on historical `completed`/`aborted` rows after verifying zero `objects` and zero `active` uploads.
 - **Partial Indexes (`WHERE status = 'active'`):** Keeps active-upload checks for `DeleteBucket` and stale-upload scans for the Multipart Janitor compact and fast even with millions of closed historical rows.
 - **`blob_id` Indexes on `object_segments` and `multipart_parts`:** Prevents sequential scans during Orphan Scanner verification.
 
@@ -30,7 +30,7 @@ Key schema invariants:
 - **`DeleteBucket`:** Runs inside a transaction:
   1. Locks the bucket row with `SELECT id, owner_key FROM buckets WHERE name = $1 FOR UPDATE`.
   2. Verifies ownership (`owner_key == caller`).
-  3. Verifies zero `objects` and zero `active` `multipart_uploads` (via partial index).
+  3. Verifies zero `objects` and zero `active` `multipart_upload_sessions` (via partial index).
   4. Executes `DELETE FROM buckets` (`ON DELETE CASCADE` cleans historical `completed`/`aborted` rows).
 
 ### Flow 2 — `PutObject` Concurrent Overwrite (`objects.go`)
@@ -58,7 +58,7 @@ S3 has no directory table — keys are flat strings ordered by UTF-8 bytes in th
 
 ### Flow 5 — Multipart Locking & Zero-Copy Assembly (`multipart.go`)
 Blobs are always streamed and `fsync`ed to disk **before** starting a DB transaction.
-- **`UpsertMultipartPart` (`FOR SHARE`):** Locks the `multipart_uploads` row with `FOR SHARE`, allowing multiple parts to upload concurrently while blocking `Complete` or `Abort` from racing mid-insert. Replacing an existing `part_number` enqueues its previous `blob_id` to `gc_queue`.
+- **`UpsertMultipartPart` (`FOR SHARE`):** Locks the `multipart_upload_sessions` row with `FOR SHARE`, allowing multiple parts to upload concurrently while blocking `Complete` or `Abort` from racing mid-insert. Replacing an existing `part_number` enqueues its previous `blob_id` to `gc_queue`.
 - **`CompleteMultipartUpload` (`FOR UPDATE`):** Acquires an exclusive row lock:
   - If already `completed`, immediately returns the persisted `result_etag` (idempotent retry).
   - Validates ascending part order, ETag match, minimum part size (`5 MiB` except last part), and maximum object size.

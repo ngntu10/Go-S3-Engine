@@ -127,7 +127,7 @@ func (s *Store) AbortStaleMultipartUploads(ctx context.Context, olderThan time.T
 
 	rows, err := tx.Query(ctx, `
 		SELECT upload_id
-		FROM multipart_uploads
+		FROM multipart_upload_sessions
 		WHERE status = 'active' AND initiated_at < $1
 		FOR UPDATE SKIP LOCKED
 	`, olderThan.UTC())
@@ -178,7 +178,7 @@ func (s *Store) AbortStaleMultipartUploads(ctx context.Context, olderThan time.T
 	}
 
 	tag, err := tx.Exec(ctx, `
-		UPDATE multipart_uploads
+		UPDATE multipart_upload_sessions
 		SET status = 'aborted'
 		WHERE upload_id = ANY($1::uuid[])
 	`, uploadIDs)
@@ -195,7 +195,7 @@ func (s *Store) AbortStaleMultipartUploads(ctx context.Context, olderThan time.T
 // PruneClosedMultipartUploads deletes historical completed/aborted rows older than olderThan to prevent table bloat.
 func (s *Store) PruneClosedMultipartUploads(ctx context.Context, olderThan time.Time) (int64, error) {
 	tag, err := s.pool.Exec(ctx, `
-		DELETE FROM multipart_uploads
+		DELETE FROM multipart_upload_sessions
 		WHERE status IN ('completed', 'aborted') AND initiated_at < $1
 	`, olderThan.UTC())
 	if err != nil {

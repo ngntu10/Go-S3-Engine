@@ -30,7 +30,7 @@ CREATE TABLE object_segments (
 );
 CREATE INDEX idx_object_segments_blob_id ON object_segments (blob_id);
 
-CREATE TABLE multipart_uploads (
+CREATE TABLE multipart_upload_sessions (
     upload_id    uuid PRIMARY KEY,
     bucket_id    bigint NOT NULL REFERENCES buckets(id) ON DELETE CASCADE,
     key          text COLLATE "C" NOT NULL,
@@ -38,11 +38,11 @@ CREATE TABLE multipart_uploads (
     result_etag  text,                  -- ensures idempotent Complete retries
     initiated_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_multipart_uploads_active_bucket ON multipart_uploads (bucket_id) WHERE status = 'active';
-CREATE INDEX idx_multipart_uploads_active_init   ON multipart_uploads (initiated_at) WHERE status = 'active';
+CREATE INDEX idx_multipart_upload_sessions_active_bucket ON multipart_upload_sessions (bucket_id) WHERE status = 'active';
+CREATE INDEX idx_multipart_upload_sessions_active_init   ON multipart_upload_sessions (initiated_at) WHERE status = 'active';
 
 CREATE TABLE multipart_parts (
-    upload_id   uuid NOT NULL REFERENCES multipart_uploads(upload_id) ON DELETE CASCADE,
+    upload_id   uuid NOT NULL REFERENCES multipart_upload_sessions(upload_id) ON DELETE CASCADE,
     part_number int NOT NULL CHECK (part_number BETWEEN 1 AND 10000),
     blob_id     uuid NOT NULL,
     size        bigint NOT NULL,
@@ -65,7 +65,7 @@ CREATE INDEX idx_gc_queue_not_before ON gc_queue (not_before);
 
 DROP TABLE IF EXISTS gc_queue;
 DROP TABLE IF EXISTS multipart_parts;
-DROP TABLE IF EXISTS multipart_uploads;
+DROP TABLE IF EXISTS multipart_upload_sessions;
 DROP TABLE IF EXISTS object_segments;
 DROP TABLE IF EXISTS objects;
 DROP TABLE IF EXISTS buckets;

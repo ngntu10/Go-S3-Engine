@@ -193,7 +193,7 @@ func (s *Store) DeleteBucket(ctx context.Context, name, ownerKey string) error {
 	var hasActiveUploads bool
 	if err := tx.QueryRow(ctx, `
 		SELECT EXISTS (
-			SELECT 1 FROM multipart_uploads
+			SELECT 1 FROM multipart_upload_sessions
 			WHERE bucket_id = $1 AND status = 'active'
 			LIMIT 1
 		)

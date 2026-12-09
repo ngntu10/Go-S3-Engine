@@ -85,12 +85,12 @@
   <rect x="724" y="138" width="84" height="20" rx="10" fill="#ffffff" stroke="#99f6e4"/>
   <text x="766" y="152" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#0f766e">zero-copy 1:N</text>
 
-  <!-- 3. buckets.id (1) -> multipart_uploads.bucket_id (0..*) ON DELETE CASCADE -->
+  <!-- 3. buckets.id (1) -> multipart_upload_sessions.bucket_id (0..*) ON DELETE CASCADE -->
   <path d="M 169 244 L 169 402" fill="none" stroke="#d97706" stroke-width="2" marker-start="url(#erdOne)" marker-end="url(#erdMany)"/>
   <rect x="97" y="308" width="144" height="22" rx="11" fill="#fffbeb" stroke="#fcd34d"/>
   <text x="169" y="323" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#b45309">ON DELETE CASCADE</text>
 
-  <!-- 4. multipart_uploads.upload_id (1) -> multipart_parts.upload_id (0..*) CASCADE -->
+  <!-- 4. multipart_upload_sessions.upload_id (1) -> multipart_parts.upload_id (0..*) CASCADE -->
   <path d="M 354 466 L 426 466" fill="none" stroke="#ea580c" stroke-width="2" marker-start="url(#erdOne)" marker-end="url(#erdMany)"/>
   <rect x="359" y="440" width="62" height="18" rx="9" fill="#fff7ed" stroke="#fdba74"/>
   <text x="390" y="453" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#c2410c">CASCADE</text>
@@ -246,13 +246,13 @@
   </g>
 
   <!-- ===================================================== -->
-  <!-- TABLE 4: multipart_uploads                            -->
+  <!-- TABLE 4: multipart_upload_sessions                    -->
   <!-- ===================================================== -->
   <g filter="url(#tableShadow)" transform="translate(34, 404)">
     <rect width="320" height="254" rx="10" fill="#ffffff" stroke="#fcd34d" stroke-width="1.6"/>
     <path d="M 0 10 Q 0 0 10 0 L 310 0 Q 320 0 320 10 L 320 38 L 0 38 Z" fill="#d97706"/>
-    <text x="14" y="24" class="mono" font-size="14" font-weight="700" fill="#ffffff">multipart_uploads</text>
-    <text x="306" y="23" text-anchor="end" class="sans" font-size="10.5" font-weight="500" fill="#fef3c7">Upload Sessions</text>
+    <text x="14" y="24" class="mono" font-size="12.5" font-weight="700" fill="#ffffff">multipart_upload_sessions</text>
+    <text x="306" y="23" text-anchor="end" class="sans" font-size="10.5" font-weight="500" fill="#fef3c7">Sessions</text>
 
     <g transform="translate(0, 38)">
       <!-- Row 1: upload_id -->

@@ -18,7 +18,7 @@ import (
 func (s *Store) CreateMultipartUpload(ctx context.Context, uploadID string, bucketID int64, key string) (metadata.MultipartUpload, error) {
 	var u metadata.MultipartUpload
 	err := s.pool.QueryRow(ctx, `
-		INSERT INTO multipart_uploads (upload_id, bucket_id, key, status)
+		INSERT INTO multipart_upload_sessions (upload_id, bucket_id, key, status)
 		VALUES ($1, $2, $3, 'active')
 		RETURNING upload_id, bucket_id, key, status, initiated_at
 	`, uploadID, bucketID, key).Scan(&u.UploadID, &u.BucketID, &u.Key, &u.Status, &u.InitiatedAt)
@@ -40,7 +40,7 @@ func (s *Store) UpsertMultipartPart(ctx context.Context, part metadata.Multipart
 	var status string
 	err = tx.QueryRow(ctx, `
 		SELECT status
-		FROM multipart_uploads
+		FROM multipart_upload_sessions
 		WHERE upload_id = $1
 		FOR SHARE
 	`, part.UploadID).Scan(&status)
@@ -88,7 +88,7 @@ func (s *Store) ListMultipartParts(ctx context.Context, uploadID string, bucketI
 	var status string
 	err := s.pool.QueryRow(ctx, `
 		SELECT status
-		FROM multipart_uploads
+		FROM multipart_upload_sessions
 		WHERE upload_id = $1 AND bucket_id = $2 AND key = $3
 	`, uploadID, bucketID, key).Scan(&status)
 	if err != nil {
@@ -138,7 +138,7 @@ func (s *Store) CompleteMultipartUpload(ctx context.Context, p metadata.Complete
 	var resultETag *string
 	err = tx.QueryRow(ctx, `
 		SELECT status, result_etag
-		FROM multipart_uploads
+		FROM multipart_upload_sessions
 		WHERE upload_id = $1 AND bucket_id = $2 AND key = $3
 		FOR UPDATE
 	`, p.UploadID, p.BucketID, p.Key).Scan(&status, &resultETag)
@@ -284,7 +284,7 @@ func (s *Store) CompleteMultipartUpload(ctx context.Context, p metadata.Complete
 		return metadata.Object{}, mapPGError(err)
 	}
 	if _, err := tx.Exec(ctx, `
-		UPDATE multipart_uploads
+		UPDATE multipart_upload_sessions
 		SET status = 'completed', result_etag = $2
 		WHERE upload_id = $1
 	`, p.UploadID, finalETag); err != nil {
@@ -319,7 +319,7 @@ func (s *Store) AbortMultipartUpload(ctx context.Context, uploadID string, bucke
 	var status string
 	err = tx.QueryRow(ctx, `
 		SELECT status
-		FROM multipart_uploads
+		FROM multipart_upload_sessions
 		WHERE upload_id = $1 AND bucket_id = $2 AND key = $3
 		FOR UPDATE
 	`, uploadID, bucketID, key).Scan(&status)
@@ -358,7 +358,7 @@ func (s *Store) AbortMultipartUpload(ctx context.Context, uploadID string, bucke
 	if err := enqueueGCTx(ctx, tx, blobs, time.Now().UTC().Add(gcGrace)); err != nil {
 		return err
 	}
-	if _, err := tx.Exec(ctx, `UPDATE multipart_uploads SET status = 'aborted' WHERE upload_id = $1`, uploadID); err != nil {
+	if _, err := tx.Exec(ctx, `UPDATE multipart_upload_sessions SET status = 'aborted' WHERE upload_id = $1`, uploadID); err != nil {
 		return mapPGError(err)
 	}
 	return mapPGError(tx.Commit(ctx))
