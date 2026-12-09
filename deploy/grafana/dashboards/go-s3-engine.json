@@ -1,0 +1,82 @@
+{
+  "uid": "go-s3-engine-overview",
+  "title": "Go-S3-Engine — Observability",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Request Rate (RPS by Op & Status)",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "sum by (op, status) (rate(s3_requests_seconds_count[1m]))", "legendFormat": "{{op}} ({{status}})" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Request Latency p50 / p95 / p99 (s)",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "histogram_quantile(0.50, sum by (le) (rate(s3_requests_seconds_bucket[1m])))", "legendFormat": "p50" },
+        { "expr": "histogram_quantile(0.95, sum by (le) (rate(s3_requests_seconds_bucket[1m])))", "legendFormat": "p95" },
+        { "expr": "histogram_quantile(0.99, sum by (le) (rate(s3_requests_seconds_bucket[1m])))", "legendFormat": "p99" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Throughput Ingress / Egress (bytes/s)",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 7 },
+      "targets": [
+        { "expr": "sum by (direction) (rate(s3_bytes_total[1m]))", "legendFormat": "{{direction}}" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "PostgreSQL pgxpool Connections",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 7 },
+      "targets": [
+        { "expr": "pgxpool_acquired_conns", "legendFormat": "acquired" },
+        { "expr": "pgxpool_idle_conns", "legendFormat": "idle" },
+        { "expr": "pgxpool_total_conns", "legendFormat": "total" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Disk Free Bytes",
+      "gridPos": { "x": 0, "y": 15, "w": 6, "h": 5 },
+      "fieldConfig": { "defaults": { "unit": "bytes" } },
+      "targets": [ { "expr": "disk_free_bytes" } ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "GC Queue Depth",
+      "gridPos": { "x": 6, "y": 15, "w": 6, "h": 5 },
+      "targets": [ { "expr": "gc_queue_depth" } ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Bit-Rot Checksum Mismatches",
+      "gridPos": { "x": 12, "y": 15, "w": 6, "h": 5 },
+      "targets": [ { "expr": "checksum_mismatch_total" } ]
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Orphans Deleted / Auth Failures",
+      "gridPos": { "x": 18, "y": 15, "w": 6, "h": 5 },
+      "targets": [
+        { "expr": "orphans_deleted_total", "legendFormat": "orphans" },
+        { "expr": "sum(auth_failures_total)", "legendFormat": "auth_fail" }
+      ]
+    }
+  ]
+}
