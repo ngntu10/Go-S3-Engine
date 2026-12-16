@@ -90,6 +90,24 @@ func TestStore_PutOpenDeleteAndSharding(t *testing.T) {
 	if err := store.Delete(ctx, res.BlobID); err != nil {
 		t.Fatalf("second Delete (idempotent ENOENT): %v", err)
 	}
+
+	// Verify explicit BlobID assignment (used by replicated storage nodes and repair).
+	assignedID, err := blob.NewUUIDv7()
+	if err != nil {
+		t.Fatalf("NewUUIDv7: %v", err)
+	}
+	assignedOpts := blob.WriteOptions{
+		BlobID:       assignedID,
+		RequestID:    "req-assigned",
+		ExpectedSize: 5,
+	}
+	assignedRes, err := store.Put(ctx, strings.NewReader("hello"), assignedOpts)
+	if err != nil {
+		t.Fatalf("Put with assigned BlobID: %v", err)
+	}
+	if assignedRes.BlobID != assignedID {
+		t.Fatalf("assigned blob id mismatch: got %s want %s", assignedRes.BlobID, assignedID)
+	}
 }
 
 func TestStore_PutValidationCleansUpTmp(t *testing.T) {

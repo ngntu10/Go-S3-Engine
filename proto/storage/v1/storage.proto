@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package storage.v1;
+
+option go_package = "github.com/ngntu10/Go-S3-Engine/internal/blob/storagepb;storagepb";
+
+// StorageNode exposes chunk-streamed immutable blob operations backed by a node-local localfs.Store.
+service StorageNode {
+  // PutBlob streams an immutable blob (header first, then 64 KiB chunks) and commits via
+  // tmp -> fsync(file) -> atomic rename -> fsync(dir) under the Gateway-assigned blob_id.
+  rpc PutBlob(stream PutBlobRequest) returns (PutBlobResponse);
+
+  // GetBlob seeks locally on disk to offset and streams up to length bytes (or until EOF if length <= 0).
+  rpc GetBlob(GetBlobRequest) returns (stream GetBlobChunk);
+
+  // DeleteBlob removes a blob idempotently (missing blobs return OK).
+  rpc DeleteBlob(DeleteBlobRequest) returns (DeleteBlobResponse);
+
+  // DiskUsage reports node filesystem capacity and tmp/ usage.
+  rpc DiskUsage(DiskUsageRequest) returns (DiskUsageResponse);
+
+  // CheckWatermark checks disk free watermark against incoming_size before streaming starts.
+  rpc CheckWatermark(CheckWatermarkRequest) returns (CheckWatermarkResponse);
+
+  // CleanupTmp wipes residual tmp/ files on startup.
+  rpc CleanupTmp(CleanupTmpRequest) returns (CleanupTmpResponse);
+
+  // ListBlobs streams all committed blob metadata on this node for distributed orphan scanning.
+  rpc ListBlobs(ListBlobsRequest) returns (stream BlobMetaEntry);
+}
+
+message PutBlobRequest {
+  oneof payload {
+    PutBlobHeader header = 1;
+    bytes chunk = 2;
+  }
+}
+
+message PutBlobHeader {
+  string blob_id = 1;
+  string request_id = 2;
+  int64 expected_size = 3; // -1 if unknown (e.g. aws-chunked)
+  int64 max_size = 4;      // 0 means unlimited
+  string expected_md5 = 5;
+  string expected_sha256 = 6;
+}
+
+message PutBlobResponse {
+  string blob_id = 1;
+  int64 size = 2;
+  string md5_hex = 3;
+  bytes md5_raw = 4;
+  string sha256_hex = 5;
+  uint32 crc32c = 6;
+}
+
+message GetBlobRequest {
+  string blob_id = 1;
+  int64 offset = 2; // byte offset >= 0
+  int64 length = 3; // <= 0 reads until EOF
+}
+
+message GetBlobChunk {
+  bytes data = 1;
+}
+
+message DeleteBlobRequest {
+  string blob_id = 1;
+}
+
+message DeleteBlobResponse {}
+
+message DiskUsageRequest {}
+
+message DiskUsageResponse {
+  uint64 total_bytes = 1;
+  uint64 free_bytes = 2;
+  int64 tmp_bytes = 3;
+}
+
+message CheckWatermarkRequest {
+  int64 incoming_size = 1;
+}
+
+message CheckWatermarkResponse {}
+
+message CleanupTmpRequest {}
+
+message CleanupTmpResponse {
+  int32 removed_files = 1;
+}
+
+message ListBlobsRequest {}
+
+message BlobMetaEntry {
+  string blob_id = 1;
+  int64 size = 2;
+  int64 mod_time_unix_nano = 3;
+}

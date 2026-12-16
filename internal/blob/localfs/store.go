@@ -25,6 +25,9 @@ const (
 )
 
 var (
+	_ blob.Store       = (*Store)(nil)
+	_ blob.RangeOpener = (*Store)(nil)
+
 	castagnoliTable = crc32.MakeTable(crc32.Castagnoli)
 
 	bufPool = sync.Pool{
@@ -97,9 +100,17 @@ func (s *Store) BlobPath(blobID string) (string, error) {
 //  3. os.Rename(tmpPath, dstPath) atomically on the same mount.
 //  4. dir.Sync() on the parent directory so the rename itself survives power loss.
 func (s *Store) Put(ctx context.Context, r io.Reader, opts blob.WriteOptions) (blob.WriteResult, error) {
-	blobID, err := blob.NewUUIDv7()
-	if err != nil {
-		return blob.WriteResult{}, err
+	blobID := opts.BlobID
+	if blobID != "" {
+		if err := blob.ValidateBlobID(blobID); err != nil {
+			return blob.WriteResult{}, err
+		}
+	} else {
+		var err error
+		blobID, err = blob.NewUUIDv7()
+		if err != nil {
+			return blob.WriteResult{}, err
+		}
 	}
 
 	tmpName := opts.RequestID
@@ -238,6 +249,33 @@ func (s *Store) Open(_ context.Context, blobID string) (io.ReadCloser, error) {
 		return nil, fmt.Errorf("open blob %s: %w", blobID, err)
 	}
 	return f, nil
+}
+
+// OpenRange opens blobID, seeks directly to offset via lseek(2), and caps reads to length bytes when length > 0.
+func (s *Store) OpenRange(ctx context.Context, blobID string, offset, length int64) (io.ReadCloser, error) {
+	rc, err := s.Open(ctx, blobID)
+	if err != nil {
+		return nil, err
+	}
+	f := rc.(*os.File)
+	if offset > 0 {
+		if _, err := f.Seek(offset, io.SeekStart); err != nil {
+			_ = f.Close()
+			return nil, fmt.Errorf("seek blob %s to %d: %w", blobID, offset, err)
+		}
+	}
+	if length > 0 {
+		return &limitedReadCloser{
+			Reader: io.LimitReader(f, length),
+			Closer: f,
+		}, nil
+	}
+	return f, nil
+}
+
+type limitedReadCloser struct {
+	io.Reader
+	io.Closer
 }
 
 // Delete removes a blob file. ENOENT is treated as success for idempotent GC.

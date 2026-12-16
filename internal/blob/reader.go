@@ -125,13 +125,23 @@ func streamOneSegment(
 	buf []byte,
 	holdBuf []byte,
 ) (int64, error) {
-	rc, err := store.Open(ctx, seg.BlobID)
+	var (
+		rc              io.ReadCloser
+		err             error
+		openedWithRange bool
+	)
+	if ro, ok := store.(RangeOpener); ok {
+		rc, err = ro.OpenRange(ctx, seg.BlobID, localStart, toRead)
+		openedWithRange = true
+	} else {
+		rc, err = store.Open(ctx, seg.BlobID)
+	}
 	if err != nil {
 		return 0, err
 	}
 	defer rc.Close()
 
-	if localStart > 0 {
+	if !openedWithRange && localStart > 0 {
 		seeker, ok := rc.(io.ReadSeeker)
 		if ok {
 			if _, err := seeker.Seek(localStart, io.SeekStart); err != nil {

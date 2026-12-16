@@ -26,6 +26,9 @@ var (
 
 // WriteOptions controls streaming validation, deadlines, and size bounds during Put.
 type WriteOptions struct {
+	// BlobID optionally assigns a deterministic UUIDv7 blob identifier (used by replicated storage nodes and repair).
+	// When empty, Store.Put generates a new UUIDv7.
+	BlobID string
 	// RequestID is used to name the temporary file under tmp/<req-id>.tmp.
 	RequestID string
 	// ExpectedSize is the exact byte length expected (-1 if unknown, e.g. aws-chunked).
@@ -88,4 +91,10 @@ type Store interface {
 
 	// WalkBlobs iterates over all committed blobs on disk for orphan scanning.
 	WalkBlobs(ctx context.Context, fn func(BlobMeta) error) error
+}
+
+// RangeOpener is an optional extension implemented by stores that can seek server-side
+// (e.g., localfs or gRPC storage nodes) to avoid transferring skipped prefix bytes over the network.
+type RangeOpener interface {
+	OpenRange(ctx context.Context, blobID string, offset, length int64) (io.ReadCloser, error)
 }
