@@ -22,6 +22,8 @@ var (
 	ErrContentSHA256Mismatch = errors.New("content sha256 mismatch")
 	// ErrInvalidBlobID indicates a malformed UUIDv7 blob identifier.
 	ErrInvalidBlobID = errors.New("invalid blob id")
+	// ErrUnavailable indicates storage nodes cannot satisfy the required quorum (maps to 503 SlowDown).
+	ErrUnavailable = errors.New("storage quorum unavailable")
 )
 
 // WriteOptions controls streaming validation, deadlines, and size bounds during Put.

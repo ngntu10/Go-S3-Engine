@@ -88,7 +88,10 @@ func mapError(err error) s3Error {
 		return s3Error{http.StatusBadRequest, "InvalidArgument", err.Error()}
 
 	// Backpressure / Overload (503)
-	case errors.Is(err, service.ErrSlowDown), errors.Is(err, blob.ErrInsufficientSpace), errors.Is(err, metadata.ErrStoreUnavailable):
+	case errors.Is(err, service.ErrSlowDown),
+		errors.Is(err, blob.ErrInsufficientSpace),
+		errors.Is(err, blob.ErrUnavailable),
+		errors.Is(err, metadata.ErrStoreUnavailable):
 		return s3Error{http.StatusServiceUnavailable, "SlowDown", "Please reduce your request rate."}
 
 	default:
