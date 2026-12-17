@@ -205,11 +205,11 @@
       <path d="M31.5 34v6.5c0 1.7 3.8 3.1 8.5 3.1s8.5-1.4 8.5-3.1V34" fill="#ffffff" stroke="#059669" stroke-width="1.7"/>
     </g>
     <text x="140" y="478" class="sans" font-size="15.5" font-weight="700" fill="#064e3b" letter-spacing="-0.02em">Distributed BlobStore</text>
-    <text x="140" y="499" class="mono" font-size="12" font-weight="600" fill="#047857">gRPC Quorum (N=3, W=2)</text>
-    <text x="140" y="519" class="sans" font-size="11.5" font-weight="500" fill="#065f46">XFS/ext4 • UUIDv7 • Erasure Coding</text>
+    <text x="140" y="499" class="mono" font-size="12" font-weight="600" fill="#047857">gRPC Quorum (N=3, W=2, R=1)</text>
+    <text x="140" y="519" class="sans" font-size="11.5" font-weight="500" fill="#065f46">LocalFS / 3x StorageNode • UUIDv7</text>
   </g>
 
-  <!-- LAYER 3 RIGHT: HA METADATASTORE -->
+  <!-- LAYER 3 RIGHT: METADATASTORE -->
   <g filter="url(#shadow)">
     <rect x="426" y="444" width="346" height="96" rx="15" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.7" class="meta-card"/>
     <g transform="translate(446, 464)">
@@ -221,8 +221,8 @@
       <circle cx="47" cy="28" r="3" fill="#d97706"/>
       <path d="M12 28h5M39 28h5" stroke="#b45309" stroke-width="1.6"/>
     </g>
-    <text x="518" y="478" class="sans" font-size="15.5" font-weight="700" fill="#78350f" letter-spacing="-0.02em">HA MetadataStore</text>
-    <text x="518" y="499" class="mono" font-size="12" font-weight="600" fill="#b45309">PostgreSQL • Raft HA</text>
+    <text x="518" y="478" class="sans" font-size="15.5" font-weight="700" fill="#78350f" letter-spacing="-0.02em">MetadataStore</text>
+    <text x="518" y="499" class="mono" font-size="12" font-weight="600" fill="#b45309">PostgreSQL • pgx/v5</text>
     <text x="518" y="519" class="sans" font-size="11.5" font-weight="500" fill="#92400e">6 Tables • Strong Consistency</text>
   </g>
 
@@ -253,15 +253,15 @@
     <text x="912" y="350" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">Orphan Scanner</text>
     <text x="912" y="368" class="mono" font-size="10.5" font-weight="500" fill="#64748b">1h • mtime &gt; 2h</text>
 
-    <!-- Bit-Rot Scrubber -->
+    <!-- Async Repair -->
     <rect x="856" y="398" width="182" height="62" rx="13" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
     <g transform="translate(870, 413)">
       <rect width="32" height="32" rx="9" fill="#fef3c7"/>
       <path d="M16 8l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9v-5l7-3z" fill="none" stroke="#b45309" stroke-width="1.9" stroke-linejoin="round"/>
       <path d="M13 16l2 2 4-4" fill="none" stroke="#b45309" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
-    <text x="912" y="426" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">Bit-Rot Scrubber</text>
-    <text x="912" y="444" class="mono" font-size="10.5" font-weight="500" fill="#64748b">CRC32C Repair</text>
+    <text x="912" y="426" class="sans" font-size="13.5" font-weight="700" fill="#0f172a">Async Repair</text>
+    <text x="912" y="444" class="mono" font-size="10.5" font-weight="500" fill="#64748b">Hint • Read-Repair</text>
 
     <!-- Janitor & Cleanup -->
     <rect x="856" y="474" width="182" height="62" rx="13" fill="#ffffff" stroke="#fecdd3" stroke-width="1.2"/>
@@ -296,14 +296,14 @@
     <circle cx="19" cy="10" r="2.2" fill="#7c3aed"/>
     <circle cx="19" cy="18" r="2.2" fill="#7c3aed"/>
     <path d="M11 13.2l6-2.4M11 14.8l6 2.4" stroke="#7c3aed" stroke-width="1.6"/>
-    <text x="38" y="19" class="sans" font-size="13" font-weight="700" fill="#0f172a">OpenTelemetry</text>
-    <text x="142" y="19" class="mono" font-size="11" fill="#64748b">Tracing</text>
+    <text x="38" y="19" class="sans" font-size="13" font-weight="700" fill="#0f172a">Grafana</text>
+    <text x="96" y="19" class="mono" font-size="11" fill="#64748b">Dashboards</text>
   </g>
   <g transform="translate(822, 594)">
     <rect width="28" height="28" rx="8" fill="#fef3c7"/>
     <polygon points="15,6 8,15 14,15 13,22 20,13 14,13" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linejoin="round"/>
-    <text x="38" y="19" class="sans" font-size="13" font-weight="700" fill="#0f172a">Chaos &amp; Bench</text>
-    <text x="140" y="19" class="mono" font-size="11" fill="#64748b">warp • fio</text>
+    <text x="38" y="19" class="sans" font-size="13" font-weight="700" fill="#0f172a">Crash Harness</text>
+    <text x="138" y="19" class="mono" font-size="11" fill="#64748b">SIGKILL</text>
   </g>
 
   <!-- ===================================== -->

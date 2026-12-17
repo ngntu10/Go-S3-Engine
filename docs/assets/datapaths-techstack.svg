@@ -241,7 +241,7 @@
     <ellipse cx="96" cy="31" rx="10" ry="3.6" fill="none" stroke="#4f46e5" stroke-width="1.9"/>
     <path d="M86 31v17c0 2 4.5 3.6 10 3.6s10-1.6 10-3.6V31" fill="none" stroke="#4f46e5" stroke-width="1.9"/>
     <path d="M86 39.5c0 2 4.5 3.6 10 3.6s10-1.6 10-3.6" fill="none" stroke="#4f46e5" stroke-width="1.7"/>
-    <text x="96" y="86" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#0f172a">Metadata &amp; HA</text>
+    <text x="96" y="86" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#0f172a">Metadata DB</text>
     <rect x="14" y="102" width="94" height="28" rx="14" fill="#ffffff" stroke="#c7d2fe"/>
     <text x="61" y="120" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#4338ca">PostgreSQL</text>
     <rect x="114" y="102" width="64" height="28" rx="14" fill="#ffffff" stroke="#c7d2fe"/>
@@ -249,7 +249,7 @@
     <rect x="22" y="140" width="70" height="28" rx="14" fill="#ffffff" stroke="#c7d2fe"/>
     <text x="57" y="158" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#4338ca">goose</text>
     <rect x="100" y="140" width="70" height="28" rx="14" fill="#ffffff" stroke="#c7d2fe"/>
-    <text x="135" y="158" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#4338ca">Raft</text>
+    <text x="135" y="158" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#4338ca">pgxpool</text>
   </g>
 
   <!-- Card 3: Storage & OS -->
@@ -276,13 +276,13 @@
     <path d="M91 29h10M93 29v7l-6 11a2 2 0 0 0 1.8 3h14.4a2 2 0 0 0 1.8-3l-6-11v-7" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="96" y="86" text-anchor="middle" class="sans" font-size="14" font-weight="700" fill="#0f172a">Testing &amp; Chaos</text>
     <rect x="12" y="102" width="106" height="28" rx="14" fill="#ffffff" stroke="#fde68a"/>
-    <text x="65" y="120" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#b45309">testcontainers</text>
+    <text x="65" y="120" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#b45309">crash-harness</text>
     <rect x="124" y="102" width="56" height="28" rx="14" fill="#ffffff" stroke="#fde68a"/>
-    <text x="152" y="120" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#b45309">rapid</text>
+    <text x="152" y="120" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#b45309">-race</text>
     <rect x="14" y="140" width="86" height="28" rx="14" fill="#ffffff" stroke="#fde68a"/>
-    <text x="57" y="158" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#b45309">Toxiproxy</text>
+    <text x="57" y="158" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#b45309">bufconn</text>
     <rect x="106" y="140" width="72" height="28" rx="14" fill="#ffffff" stroke="#fde68a"/>
-    <text x="142" y="158" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#b45309">LazyFS</text>
+    <text x="142" y="158" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#b45309">Docker</text>
   </g>
 
   <!-- Card 5: Observability -->
@@ -295,9 +295,9 @@
     <text x="46" y="120" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#be123c">slog</text>
     <rect x="82" y="102" width="94" height="28" rx="14" fill="#ffffff" stroke="#fecdd3"/>
     <text x="129" y="120" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#be123c">Prometheus</text>
-    <rect x="16" y="140" width="64" height="28" rx="14" fill="#ffffff" stroke="#fecdd3"/>
-    <text x="48" y="158" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#be123c">OTel</text>
-    <rect x="86" y="140" width="90" height="28" rx="14" fill="#ffffff" stroke="#fecdd3"/>
-    <text x="131" y="158" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#be123c">warp + fio</text>
+    <rect x="16" y="140" width="78" height="28" rx="14" fill="#ffffff" stroke="#fecdd3"/>
+    <text x="55" y="158" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#be123c">Grafana</text>
+    <rect x="100" y="140" width="76" height="28" rx="14" fill="#ffffff" stroke="#fecdd3"/>
+    <text x="138" y="158" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#be123c">/healthz</text>
   </g>
 </svg>
