@@ -13,6 +13,7 @@ import (
 	"github.com/ngntu10/Go-S3-Engine/internal/auth"
 	"github.com/ngntu10/Go-S3-Engine/internal/blob"
 	"github.com/ngntu10/Go-S3-Engine/internal/blob/localfs"
+	"github.com/ngntu10/Go-S3-Engine/internal/blob/replicated"
 	"github.com/ngntu10/Go-S3-Engine/internal/metadata/postgres"
 	"github.com/ngntu10/Go-S3-Engine/internal/observability"
 	"github.com/ngntu10/Go-S3-Engine/internal/protocol"
@@ -33,15 +34,36 @@ func main() {
 	rootCtx, stopSignals := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stopSignals()
 
-	// 1. BlobStore (localfs)
-	blobCfg := localfs.Config{
-		DataDir:        cfg.DataDir,
-		MinFreePercent: cfg.DiskMinFreePercent,
-	}
-	blobStore, err := localfs.New(blobCfg)
-	if err != nil {
-		logger.Error("init localfs failed", "err", err)
-		os.Exit(1)
+	// 1. BlobStore (localfs or replicated gRPC quorum)
+	var (
+		blobStore      blob.Store
+		closeBlobStore func() error
+	)
+	switch cfg.BlobMode {
+	case "local":
+		blobCfg := localfs.Config{
+			DataDir:        cfg.DataDir,
+			MinFreePercent: cfg.DiskMinFreePercent,
+		}
+		localStore, err := localfs.New(blobCfg)
+		if err != nil {
+			logger.Error("init localfs failed", "err", err)
+			os.Exit(1)
+		}
+		blobStore = localStore
+	case "replicated":
+		repCfg := replicated.Config{
+			Addrs:       cfg.StorageNodes,
+			WriteQuorum: cfg.WriteQuorum,
+			Logger:      logger,
+		}
+		repStore, err := replicated.New(repCfg)
+		if err != nil {
+			logger.Error("init replicated blob store failed", "err", err)
+			os.Exit(1)
+		}
+		blobStore = repStore
+		closeBlobStore = repStore.Close
 	}
 
 	// 2. MetadataStore (PostgreSQL pgxpool)
@@ -134,7 +156,13 @@ func main() {
 
 	errCh := make(chan error, 2)
 	go func() {
-		logger.Info("s3server listening", "addr", cfg.ListenAddr, "region", cfg.Region, "data_dir", cfg.DataDir)
+		logger.Info("s3server listening",
+			"addr", cfg.ListenAddr,
+			"region", cfg.Region,
+			"blob_mode", cfg.BlobMode,
+			"data_dir", cfg.DataDir,
+			"storage_nodes", cfg.StorageNodes,
+		)
 		if err := s3Server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
 		}
@@ -153,7 +181,7 @@ func main() {
 		logger.Error("http server exited unexpectedly", "err", err)
 	}
 
-	// Ordered Graceful Shutdown: S3 HTTP -> Background Workers -> Collector -> Metrics HTTP -> DB pool (defer).
+	// Ordered Graceful Shutdown: S3 HTTP -> Background Workers -> Collector -> Metrics HTTP -> BlobStore -> DB pool (defer).
 	shutCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
@@ -163,5 +191,10 @@ func main() {
 	stopWorkers()
 	stopCollector()
 	_ = metricsServer.Shutdown(shutCtx)
+	if closeBlobStore != nil {
+		if err := closeBlobStore(); err != nil {
+			logger.Error("blob store close error", "err", err)
+		}
+	}
 	logger.Info("s3server stopped cleanly")
 }

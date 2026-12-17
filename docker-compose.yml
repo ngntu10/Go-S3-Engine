@@ -41,6 +41,72 @@ services:
     depends_on:
       - prometheus
 
+  storagenode-1:
+    build: .
+    image: go-s3-engine:local
+    container_name: s3engine-node1
+    profiles: ["cluster"]
+    entrypoint: ["/usr/local/bin/storagenode"]
+    environment:
+      STORAGE_LISTEN_ADDR: ":9101"
+      STORAGE_DATA_DIR: "/data"
+    volumes:
+      - node1data:/data
+
+  storagenode-2:
+    build: .
+    image: go-s3-engine:local
+    container_name: s3engine-node2
+    profiles: ["cluster"]
+    entrypoint: ["/usr/local/bin/storagenode"]
+    environment:
+      STORAGE_LISTEN_ADDR: ":9102"
+      STORAGE_DATA_DIR: "/data"
+    volumes:
+      - node2data:/data
+
+  storagenode-3:
+    build: .
+    image: go-s3-engine:local
+    container_name: s3engine-node3
+    profiles: ["cluster"]
+    entrypoint: ["/usr/local/bin/storagenode"]
+    environment:
+      STORAGE_LISTEN_ADDR: ":9103"
+      STORAGE_DATA_DIR: "/data"
+    volumes:
+      - node3data:/data
+
+  s3server:
+    build: .
+    image: go-s3-engine:local
+    container_name: s3engine-gateway
+    profiles: ["cluster"]
+    entrypoint: ["/usr/local/bin/s3server"]
+    ports:
+      - "9000:9000"
+      - "9091:9091"
+    environment:
+      GOMEMLIMIT: "512MiB"
+      S3_LISTEN_ADDR: ":9000"
+      S3_METRICS_ADDR: ":9091"
+      S3_BLOB_MODE: "replicated"
+      S3_STORAGE_NODES: "storagenode-1:9101,storagenode-2:9102,storagenode-3:9103"
+      S3_WRITE_QUORUM: "2"
+      DATABASE_URL: "postgres://s3engine:s3engine@postgres:5432/s3engine?sslmode=disable"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      storagenode-1:
+        condition: service_started
+      storagenode-2:
+        condition: service_started
+      storagenode-3:
+        condition: service_started
+
 volumes:
   pgdata:
   grafanadata:
+  node1data:
+  node2data:
+  node3data:

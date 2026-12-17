@@ -10,26 +10,29 @@ import (
 )
 
 type appConfig struct {
-	ListenAddr              string
-	MetricsAddr             string
-	Region                  string
-	DataDir                 string
-	DatabaseURL             string
-	MaxObjectSize           int64
-	MaxConcurrentUploads    int
-	DiskMinFreePercent      float64
-	MasterKey               []byte
-	RootAccessKey           string
-	RootSecretKey           string
-	ExtraUsers              map[string]string
-	TokenHMACKey            []byte
-	GCGrace                 time.Duration
-	GCInterval              time.Duration
-	OrphanInterval          time.Duration
-	OrphanMinAge            time.Duration
-	MultipartJanitorInt     time.Duration
-	MultipartMaxAge         time.Duration
-	MultipartRetention      time.Duration
+	ListenAddr           string
+	MetricsAddr          string
+	Region               string
+	BlobMode             string
+	DataDir              string
+	StorageNodes         []string
+	WriteQuorum          int
+	DatabaseURL          string
+	MaxObjectSize        int64
+	MaxConcurrentUploads int
+	DiskMinFreePercent   float64
+	MasterKey            []byte
+	RootAccessKey        string
+	RootSecretKey        string
+	ExtraUsers           map[string]string
+	TokenHMACKey         []byte
+	GCGrace              time.Duration
+	GCInterval           time.Duration
+	OrphanInterval       time.Duration
+	OrphanMinAge         time.Duration
+	MultipartJanitorInt  time.Duration
+	MultipartMaxAge      time.Duration
+	MultipartRetention   time.Duration
 }
 
 func loadConfig() (appConfig, error) {
@@ -39,11 +42,26 @@ func loadConfig() (appConfig, error) {
 		return appConfig{}, fmt.Errorf("S3_MASTER_KEY must be 64 hex chars (32 bytes)")
 	}
 
+	blobMode := strings.ToLower(envOrDefault("S3_BLOB_MODE", "local"))
+	storageNodes := parseCSV(os.Getenv("S3_STORAGE_NODES"))
+	switch blobMode {
+	case "local":
+	case "replicated":
+		if len(storageNodes) == 0 {
+			return appConfig{}, fmt.Errorf("S3_STORAGE_NODES is required when S3_BLOB_MODE=replicated")
+		}
+	default:
+		return appConfig{}, fmt.Errorf("invalid S3_BLOB_MODE %q: must be 'local' or 'replicated'", blobMode)
+	}
+
 	cfg := appConfig{
 		ListenAddr:           envOrDefault("S3_LISTEN_ADDR", ":9000"),
 		MetricsAddr:          envOrDefault("S3_METRICS_ADDR", ":9091"),
 		Region:               envOrDefault("S3_REGION", "us-east-1"),
+		BlobMode:             blobMode,
 		DataDir:              envOrDefault("S3_DATA_DIR", "./data"),
+		StorageNodes:         storageNodes,
+		WriteQuorum:          envInt("S3_WRITE_QUORUM", 0),
 		DatabaseURL:          envOrDefault("DATABASE_URL", "postgres://s3engine:s3engine@localhost:5432/s3engine?sslmode=disable"),
 		MaxObjectSize:        envInt64("S3_MAX_OBJECT_SIZE", 50*1024*1024*1024),
 		MaxConcurrentUploads: envInt("S3_MAX_CONCURRENT_UPLOADS", 128),
@@ -62,6 +80,17 @@ func loadConfig() (appConfig, error) {
 		MultipartRetention:   envDuration("S3_MULTIPART_RETENTION", 24*time.Hour),
 	}
 	return cfg, nil
+}
+
+func parseCSV(raw string) []string {
+	var out []string
+	for _, entry := range strings.Split(raw, ",") {
+		entry = strings.TrimSpace(entry)
+		if entry != "" {
+			out = append(out, entry)
+		}
+	}
+	return out
 }
 
 func parseExtraUsers(raw string) map[string]string {

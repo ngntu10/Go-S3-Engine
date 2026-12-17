@@ -2,7 +2,7 @@ SHELL := /bin/zsh
 GO ?= go
 DATABASE_URL ?= postgres://s3engine:s3engine@localhost:5432/s3engine?sslmode=disable
 
-.PHONY: help build test test-race lint fmt proto up down migrate-up migrate-down run crash-test
+.PHONY: help build test test-race lint fmt proto up down cluster-up cluster-down migrate-up migrate-down run crash-test
 
 help:
 	@echo "Available targets:"
@@ -13,6 +13,8 @@ help:
 	@echo "  make proto        - Generate Go gRPC/Protobuf code from proto/"
 	@echo "  make up           - Start PostgreSQL, Prometheus, Grafana via Docker Compose"
 	@echo "  make down         - Stop local Docker Compose stack"
+	@echo "  make cluster-up   - Build & start full 3-node replicated cluster + gateway via Docker Compose"
+	@echo "  make cluster-down - Stop full 3-node cluster stack"
 	@echo "  make migrate-up   - Run goose SQL migrations up"
 	@echo "  make migrate-down - Roll back latest goose SQL migration"
 	@echo "  make run          - Run s3server with GOMEMLIMIT=512MiB"
@@ -43,7 +45,13 @@ up:
 	docker compose up -d
 
 down:
-	docker compose down
+	docker compose --profile cluster down
+
+cluster-up:
+	docker compose --profile cluster up -d --build
+
+cluster-down:
+	docker compose --profile cluster down
 
 migrate-up:
 	goose -dir migrations postgres "$(DATABASE_URL)" up
